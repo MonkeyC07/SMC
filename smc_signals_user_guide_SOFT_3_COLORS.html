@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>SMC Signals Indicator - User Guide</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --panel:#101827;
+    --panel-soft:#151f32;
+    --text:#edf3fb;
+    --muted:#aebbd0;
+    --line:#263449;
+    --teal:#75d7cf;
+    --violet:#b8a7ff;
+    --amber:#ffd48a;
+    --teal-bg:rgba(117,215,207,.13);
+    --violet-bg:rgba(184,167,255,.13);
+    --amber-bg:rgba(255,212,138,.14);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:102px;}
+  body{
+    margin:0;
+    font-family:Inter, Arial, Helvetica, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(circle at 10% 0%, rgba(117,215,207,.12), transparent 28%),
+      radial-gradient(circle at 90% 0%, rgba(184,167,255,.10), transparent 30%),
+      linear-gradient(135deg,#08111f,#0b1220 58%,#070b14);
+    line-height:1.56;
+  }
+  a{color:inherit}
+  .wrap{max-width:1120px; margin:0 auto; padding:28px 18px 70px;}
+  .hero{
+    border:1px solid var(--line);
+    border-left:6px solid var(--teal);
+    border-radius:24px;
+    background:linear-gradient(135deg,rgba(117,215,207,.10),rgba(16,24,39,.94));
+    padding:28px;
+    box-shadow:0 22px 60px rgba(0,0,0,.24);
+  }
+  h1{font-size:34px; margin:0 0 8px; letter-spacing:-.03em;}
+  h2{font-size:23px; margin:0; letter-spacing:-.02em;}
+  h3{font-size:17px; margin:0 0 8px;}
+  p{margin:0 0 10px;}
+  .muted{color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+  .pill-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;}
+  .pill{border:1px solid var(--line); border-radius:999px; padding:7px 11px; font-size:13px; color:#dce8f5; background:#0b1322;}
+
+  .nav{
+    position:sticky; top:0; z-index:50;
+    margin:18px 0 22px;
+    padding:12px;
+    border:1px solid var(--line);
+    border-radius:18px;
+    background:rgba(11,18,32,.96);
+    backdrop-filter:blur(10px);
+    box-shadow:0 12px 34px rgba(0,0,0,.24);
+  }
+  .nav-title{font-size:12px; color:var(--muted); margin:0 0 9px 5px; letter-spacing:.08em; text-transform:uppercase; font-weight:800;}
+  .nav-links{display:flex; flex-wrap:wrap; gap:8px;}
+  .nav a{
+    display:inline-flex; align-items:center; gap:7px;
+    min-height:36px; padding:8px 12px;
+    border-radius:999px;
+    text-decoration:none;
+    font-weight:700; font-size:13px;
+    border:1px solid var(--line);
+    background:#101827;
+    color:#edf3fb;
+  }
+  .nav a:hover{border-color:#d8e4f0; transform:translateY(-1px);}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .teal{--accent:var(--teal); --soft:var(--teal-bg)}
+  .violet{--accent:var(--violet); --soft:var(--violet-bg)}
+  .amber{--accent:var(--amber); --soft:var(--amber-bg)}
+  .nav .teal .dot{background:var(--teal)}
+  .nav .violet .dot{background:var(--violet)}
+  .nav .amber .dot{background:var(--amber)}
+
+  section{margin-top:24px;}
+  section:target .section-title{box-shadow:0 0 0 4px rgba(255,255,255,.08),0 0 0 7px var(--accent);}
+  .section-title{
+    display:flex; justify-content:space-between; align-items:center; gap:14px;
+    padding:15px 18px;
+    border:1px solid var(--line);
+    border-left:6px solid var(--accent);
+    border-radius:18px;
+    background:linear-gradient(90deg,var(--soft),rgba(16,24,39,.92));
+  }
+  .section-title .tag{font-size:12px; padding:5px 9px; border-radius:999px; background:var(--soft); border:1px solid var(--accent); color:#edf3fb; white-space:nowrap;}
+  .section-title a{font-size:12px; text-decoration:none; color:var(--muted);}
+  .section-title a:hover{color:var(--text); text-decoration:underline;}
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:14px; margin-top:14px;}
+  .card{
+    border:1px solid var(--line);
+    border-top:4px solid var(--accent);
+    border-radius:18px;
+    background:linear-gradient(180deg,var(--soft),rgba(16,24,39,.90));
+    padding:16px;
+  }
+  .note,.warning{
+    margin-top:14px;
+    border:1px solid var(--line);
+    border-left:5px solid var(--accent);
+    border-radius:16px;
+    padding:14px 16px;
+    background:var(--soft);
+  }
+  .warning{border-left-color:var(--amber); background:var(--amber-bg);}
+  table{width:100%; border-collapse:separate; border-spacing:0; margin-top:14px; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:#0f1728;}
+  th,td{padding:12px 13px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line);}
+  tr:last-child td{border-bottom:none;}
+  th{background:#111c2d; color:#dfeaf6; font-size:12px; text-transform:uppercase; letter-spacing:.05em;}
+  tr.emphasis td:first-child{color:var(--accent); font-weight:800;}
+  .setting{font-weight:800; color:#f4f7fb;}
+  .value{font-size:12px; padding:3px 8px; border-radius:999px; background:var(--soft); border:1px solid var(--accent); color:#f7fbff; display:inline-block; margin:2px 3px 2px 0;}
+  ul,ol{margin-top:8px; padding-left:22px;}
+  li{margin-bottom:7px;}
+  .two-col{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; margin-top:14px;}
+  .footer{margin-top:30px; padding:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13px;}
+  @media(max-width:720px){h1{font-size:28px}.hero{padding:22px}.section-title{align-items:flex-start; flex-direction:column}.nav{position:relative}.wrap{padding:20px 12px 50px}}
+</style>
+</head>
+<body id="top">
+<div class="wrap">
+  <header class="hero teal">
+    <h1>SMC Signals Indicator — User Guide</h1>
+    <p class="muted">A short guide for reading zones, signal stages, visual TP/STL levels, popup alerts and mobile push notifications.</p>
+    <div class="pill-row">
+      <span class="pill">Smart Money Concept</span>
+      <span class="pill">OB + FVG Zones</span>
+      <span class="pill">PRE / READY / CONFIRM</span>
+      <span class="pill">Popup + Mobile Push</span>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Guide menu">
+    <p class="nav-title">Click a section</p>
+    <div class="nav-links">
+      <a class="teal" href="#quick-start"><span class="dot"></span>Quick Start</a>
+      <a class="teal" href="#zones"><span class="dot"></span>Zones</a>
+      <a class="violet" href="#signals"><span class="dot"></span>Signal Modes</a>
+      <a class="violet" href="#pre-box"><span class="dot"></span>PRE Box</a>
+      <a class="amber" href="#tp-stl"><span class="dot"></span>TP / STL</a>
+      <a class="amber" href="#alerts"><span class="dot"></span>Alerts</a>
+      <a class="violet" href="#panels"><span class="dot"></span>Panels</a>
+      <a class="teal" href="#abbreviations"><span class="dot"></span>Abbreviations</a>
+    </div>
+  </nav>
+
+  <section id="quick-start" class="teal">
+    <div class="section-title">
+      <h2>1. Quick Start</h2>
+      <span class="tag">Basic setup</span>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Attach the indicator</h3>
+        <p>Open a chart, drag the indicator onto it, then check the settings before pressing OK.</p>
+      </div>
+      <div class="card">
+        <h3>Start with the default profile</h3>
+        <p>The default settings are designed for clean SMC zone reading and balanced signal confirmation.</p>
+      </div>
+      <div class="card">
+        <h3>Enable alerts</h3>
+        <p>Keep Popup and Mobile Push enabled if you want real-time notification from MT5.</p>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Recommended first check</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr class="emphasis"><td class="setting">Signal Mode</td><td>Choose how strict the confirmation logic should be.</td></tr>
+        <tr class="emphasis"><td class="setting">Show Order Blocks / Show FVG</td><td>Turns main SMC zones on or off.</td></tr>
+        <tr class="emphasis"><td class="setting">Popup Alert / Mobile Push</td><td>Controls where alerts are sent.</td></tr>
+        <tr class="emphasis"><td class="setting">TP Mode / STL Mode</td><td>Controls visual target and stop reference levels.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="zones" class="teal">
+    <div class="section-title">
+      <h2>2. Zones and Chart Labels</h2>
+      <span class="tag">Teal group</span>
+    </div>
+    <p class="note">Use this group to control what SMC zones and quality tags are displayed on the chart.</p>
+    <table>
+      <thead><tr><th>Setting name</th><th>Options / meaning</th><th>When to use</th></tr></thead>
+      <tbody>
+        <tr class="emphasis"><td class="setting">Show Order Blocks</td><td>On / Off</td><td>Display or hide OB supply-demand zones.</td></tr>
+        <tr class="emphasis"><td class="setting">Show FVG</td><td>On / Off</td><td>Display or hide Fair Value Gap zones.</td></tr>
+        <tr><td class="setting">Zone Label Mode</td><td><span class="value">Off</span><span class="value">Compact</span><span class="value">Detailed</span></td><td>Use Compact for a cleaner chart. Use Detailed when studying the logic.</td></tr>
+        <tr><td class="setting">Show Zone Quality Tags</td><td>Shows tags such as BOS, IDM, OB+FVG and retest status.</td><td>Keep enabled if you want to understand why a zone is important.</td></tr>
+        <tr><td class="setting">Show Retest Markers</td><td>Displays R1 / R2 markers.</td><td>Useful for identifying the first and second valid retest.</td></tr>
+        <tr><td class="setting">Show Zone Range</td><td>Shows the active entry area on chart.</td><td>Useful when preparing a manual entry around a zone.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div class="card"><h3>Normal</h3><p>A valid zone found by the indicator.</p></div>
+      <div class="card"><h3>OB+FVG</h3><p>A stronger overlap area where an Order Block and Fair Value Gap align.</p></div>
+      <div class="card"><h3>IDM / Sweep</h3><p>A higher-quality SMC condition related to liquidity and inducement.</p></div>
+      <div class="card"><h3>R1 / R2</h3><p>First / second valid retest of the zone.</p></div>
+    </div>
+  </section>
+
+  <section id="signals" class="violet">
+    <div class="section-title">
+      <h2>3. Signal Modes</h2>
+      <span class="tag">Violet group</span>
+    </div>
+    <p class="note">Signal mode changes how strict the confirmation must be. It does not change the purpose of the indicator: the final signal is still based on a valid SMC zone and a confirmed condition.</p>
+    <table>
+      <thead><tr><th>Setting name</th><th>Options / meaning</th><th>Best use</th></tr></thead>
+      <tbody>
+        <tr class="emphasis"><td class="setting">Signal Mode</td><td><span class="value">Legacy RSI</span><span class="value">SMC Balanced</span><span class="value">SMC Strict</span></td><td>Choose the confirmation style.</td></tr>
+        <tr><td class="setting">Legacy RSI</td><td>Uses OB/FVG plus closed-bar RSI confirmation.</td><td>For users who want RSI as a main confirmation filter.</td></tr>
+        <tr><td class="setting">SMC Balanced</td><td>Uses qualified POI confirmation. RSI is not required.</td><td>Recommended default for cleaner SMC signal flow.</td></tr>
+        <tr><td class="setting">SMC Strict</td><td>Requires stronger SMC quality such as IDM/Sweep, trigger and RR confirmation.</td><td>For fewer but higher-filtered signals.</td></tr>
+        <tr class="emphasis"><td class="setting">Require Trigger Candle</td><td>On / Off</td><td>Use On when you want stricter confirmation before a final signal.</td></tr>
+        <tr><td class="setting">Show Entry Arrows</td><td>On / Off</td><td>Displays BUY / SELL arrows on confirmed signals.</td></tr>
+        <tr><td class="setting">Alert on Newest Signal</td><td>On / Off</td><td>Alerts only on the newest closed-bar signal.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="pre-box" class="violet">
+    <div class="section-title">
+      <h2>4. PRE Signal Box</h2>
+      <span class="tag">Violet group</span>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>PRE WATCH</h3><p>Price is near or touching a valid OB/FVG zone. This is an early attention stage.</p></div>
+      <div class="card"><h3>PRE READY</h3><p>The zone is active and the timing condition is almost ready.</p></div>
+      <div class="card"><h3>CONFIRMED</h3><p>A closed candle meets the selected signal mode and creates the final signal.</p></div>
+    </div>
+    <table>
+      <thead><tr><th>Setting name</th><th>What it does</th><th>Suggestion</th></tr></thead>
+      <tbody>
+        <tr class="emphasis"><td class="setting">Show PRE Box</td><td>Shows PRE WATCH / READY information on chart.</td><td>Keep enabled for early signal tracking.</td></tr>
+        <tr><td class="setting">Show Only Best PRE Signal</td><td>Displays only the highest-priority PRE signal.</td><td>Recommended to reduce chart clutter.</td></tr>
+        <tr><td class="setting">PRE Box Corner</td><td>Moves the PRE box to your preferred chart corner.</td><td>Choose a corner that does not cover price action.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="tp-stl" class="amber">
+    <div class="section-title">
+      <h2>5. TP / STL Visual Levels</h2>
+      <span class="tag">Amber group</span>
+    </div>
+    <p class="warning"><strong>Important:</strong> TP and STL levels are visual reference levels only. They help with planning and reading signals, but they do not place or manage trades automatically.</p>
+    <table>
+      <thead><tr><th>Setting name</th><th>Options / meaning</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr class="emphasis"><td class="setting">Use TP/STL Engine</td><td>On / Off</td><td>Turns visual TP/STL calculation on or off.</td></tr>
+        <tr class="emphasis"><td class="setting">STL Mode</td><td><span class="value">Zone Edge</span><span class="value">Fixed Points</span><span class="value">ATR Based</span></td><td>Choose how the stop reference level is calculated.</td></tr>
+        <tr><td class="setting">Fixed STL Distance</td><td>Distance in broker points.</td><td>Used only when STL Mode is Fixed Points.</td></tr>
+        <tr><td class="setting">STL ATR Multiplier</td><td>ATR multiplier value.</td><td>Used only when STL Mode is ATR Based.</td></tr>
+        <tr class="emphasis"><td class="setting">TP Mode</td><td><span class="value">Risk Reward</span><span class="value">Fixed Points</span></td><td>Choose how the target reference level is calculated.</td></tr>
+        <tr><td class="setting">Fixed TP Distance</td><td>Distance in broker points.</td><td>Used only when TP Mode is Fixed Points.</td></tr>
+        <tr><td class="setting">Risk Reward</td><td>Multiplier based on Entry-to-STL distance.</td><td>Example: 2.0 means target distance is 2R.</td></tr>
+        <tr><td class="setting">Show Entry Range</td><td>Shows the confirmed signal range.</td><td>Helpful for manual entries.</td></tr>
+        <tr><td class="setting">Show Entry / STL / TP Lines</td><td>Turns each visual line on or off.</td><td>Disable lines if you want a cleaner chart.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="alerts" class="amber">
+    <div class="section-title">
+      <h2>6. Alerts: Popup and Mobile Push</h2>
+      <span class="tag">Amber group</span>
+    </div>
+    <table>
+      <thead><tr><th>Setting name</th><th>What it sends</th><th>Use case</th></tr></thead>
+      <tbody>
+        <tr class="emphasis"><td class="setting">Approach Alert</td><td>Alert when price is near an OB/FVG zone.</td><td>Early preparation.</td></tr>
+        <tr class="emphasis"><td class="setting">Early Alert</td><td>Alert when price touches the zone and is almost ready.</td><td>Watch closely.</td></tr>
+        <tr class="emphasis"><td class="setting">Confirm Alert</td><td>Alert when a confirmed signal appears.</td><td>Final signal notification.</td></tr>
+        <tr><td class="setting">Popup Alert</td><td>Shows an MT5 desktop popup.</td><td>Use when you are watching your computer.</td></tr>
+        <tr><td class="setting">Mobile Push</td><td>Sends a notification to your phone through MT5.</td><td>Use when you are away from your computer.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div class="card">
+        <h3>Set up Popup Alert</h3>
+        <ol>
+          <li>Open the indicator settings.</li>
+          <li>Go to the <strong>Alerts</strong> group.</li>
+          <li>Turn on <strong>Popup Alert</strong>.</li>
+          <li>Keep the desired alert stages enabled: Approach, Early and/or Confirm.</li>
+          <li>Press OK.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Set up Mobile Push</h3>
+        <ol>
+          <li>Install and log in to MetaTrader 5 on your phone.</li>
+          <li>On the phone app, open Settings and copy your <strong>MetaQuotes ID</strong>.</li>
+          <li>On MT5 desktop, open <strong>Tools → Options → Notifications</strong>.</li>
+          <li>Enable push notifications and paste the MetaQuotes ID.</li>
+          <li>Click <strong>Test</strong>. If the phone receives the test message, press OK.</li>
+          <li>In the indicator settings, turn on <strong>Mobile Push</strong>.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="warning"><strong>Telegram note:</strong> Telegram alert systems are disabled in the Basic version. Popup and Mobile Push still work normally.</p>
+  </section>
+
+  <section id="panels" class="violet">
+    <div class="section-title">
+      <h2>7. Panels and On-Chart Display</h2>
+      <span class="tag">Violet group</span>
+    </div>
+    <table>
+      <thead><tr><th>Setting name</th><th>What it does</th><th>Suggestion</th></tr></thead>
+      <tbody>
+        <tr class="emphasis"><td class="setting">Show Control Panel</td><td>Shows the compact control panel on the chart.</td><td>Keep enabled if you want quick visual control.</td></tr>
+        <tr><td class="setting">Control Panel Corner</td><td>Moves the control panel to a selected chart corner.</td><td>Use the corner with the least chart activity.</td></tr>
+        <tr class="emphasis"><td class="setting">Show Status Panel</td><td>Shows the status / information panel.</td><td>Useful for checking the current indicator state.</td></tr>
+        <tr><td class="setting">Status Panel Corner</td><td>Moves the status panel to a selected chart corner.</td><td>Adjust to avoid covering candles or zones.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="abbreviations" class="teal">
+    <div class="section-title">
+      <h2>8. Abbreviations Used in the Indicator</h2>
+      <span class="tag">Reference</span>
+    </div>
+    <table>
+      <thead><tr><th>Short form</th><th>Meaning</th><th>Simple explanation</th></tr></thead>
+      <tbody>
+        <tr><td class="setting">SMC</td><td>Smart Money Concept</td><td>A trading approach focused on liquidity, structure and institutional-style price zones.</td></tr>
+        <tr><td class="setting">OB</td><td>Order Block</td><td>A supply or demand zone created before a strong market move.</td></tr>
+        <tr><td class="setting">FVG</td><td>Fair Value Gap</td><td>An imbalance area where price moved quickly and left an inefficient gap.</td></tr>
+        <tr><td class="setting">POI</td><td>Point of Interest</td><td>A zone or price area worth watching.</td></tr>
+        <tr><td class="setting">BOS</td><td>Break of Structure</td><td>Price breaks an important previous high or low.</td></tr>
+        <tr><td class="setting">IDM</td><td>Inducement</td><td>A liquidity area that may attract price before a stronger move.</td></tr>
+        <tr><td class="setting">RSI</td><td>Relative Strength Index</td><td>A momentum indicator used in Legacy RSI mode.</td></tr>
+        <tr><td class="setting">ATR</td><td>Average True Range</td><td>A volatility measure used for adaptive STL distance.</td></tr>
+        <tr><td class="setting">TP</td><td>Take Profit</td><td>The visual target reference level.</td></tr>
+        <tr><td class="setting">STL</td><td>Stop Loss</td><td>The visual stop reference level used by this indicator.</td></tr>
+        <tr><td class="setting">RR</td><td>Risk Reward</td><td>The relationship between target distance and stop distance.</td></tr>
+        <tr><td class="setting">R1 / R2</td><td>Retest 1 / Retest 2</td><td>The first and second valid retest of a zone.</td></tr>
+        <tr><td class="setting">PRE</td><td>Pre-signal stage</td><td>An early warning before a fully confirmed signal.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="footer">
+    This guide uses only three soft highlight colors: teal for zones/reference, violet for signals/panels, and amber for TP/STL/alerts. Setting names are written as short user-facing labels, not internal code names.
+  </footer>
+</div>
+</body>
+</html>
